@@ -78,6 +78,7 @@ are still being wired in.
 		newVersionCommand(),
 		newDeployCommand(),
 		newEnsureCommand(),
+		NewPlaywrightCommand(),
 	)
 	return cmd
 }
