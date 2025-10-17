@@ -158,10 +158,10 @@ func RunPlaywrightTests(ctx context.Context, sourceDir, baseURL string, workflow
 func selectRunner(mode WorkflowMode) (*playwrightRunner, error) {
 	switch mode {
 	case "", WorkflowBun:
-		// Use bunx --bun to run local node_modules version, not global
+		// Use "bun x" to run local node_modules version (matches working datastarui implementation)
 		return &playwrightRunner{
-			install: []string{"bunx", "--bun", "playwright", "install"},
-			test:    []string{"bunx", "--bun", "playwright", "test"},
+			install: []string{"bun", "x", "playwright", "install"},
+			test:    []string{"bun", "x", "playwright", "test"},
 		}, nil
 	case WorkflowNode:
 		// pnpm exec uses local node_modules by default
