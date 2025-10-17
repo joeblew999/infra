@@ -59,6 +59,26 @@ type Config struct {
 	AutoInstallDeps    bool // Install npm/bun dependencies if needed
 	SkipBrowserInstall bool // Skip browser install if already present
 	ForceReinstall     bool // Force browser reinstall even if present
+
+	// Test execution control
+	Workers        int      // Number of parallel workers (0 = Playwright default)
+	Retries        int      // Number of retries for flaky tests (0 = no retries)
+	Grep           string   // Run tests matching this pattern
+	GrepInvert     string   // Skip tests matching this pattern
+	TestFiles      []string // Specific test files to run (empty = all)
+	Project        string   // Specific project to run from playwright.config
+	UpdateSnapshots bool    // Update visual snapshots instead of comparing
+	Debug          bool     // Enable Playwright debug mode
+
+	// Reporter configuration
+	Reporter       string   // Reporter type: "list", "dot", "line", "json", "junit", "html", "github"
+	ReporterOutput string   // Output file for reporter (e.g., "test-results/junit.xml")
+
+	// Trace and artifact collection
+	Trace          string   // Trace mode: "on", "off", "on-first-retry", "on-all-retries", "retain-on-failure"
+	Screenshot     string   // Screenshot mode: "on", "off", "only-on-failure"
+	Video          string   // Video mode: "on", "off", "retain-on-failure", "on-first-retry"
+	CollectArtifacts bool   // Collect artifacts (screenshots, videos, traces) into Result
 }
 
 // ServerConfig controls how the test server is started and managed.

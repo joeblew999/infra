@@ -21,9 +21,10 @@ type Result struct {
 	ServerLogs bytes.Buffer
 	TestOutput bytes.Buffer
 
-	// Artifacts (for future enhancement)
+	// Artifacts collected during test execution
 	Screenshots []string
 	Videos      []string
+	Traces      []string
 }
 
 // StageResult represents the result of a single workflow stage.

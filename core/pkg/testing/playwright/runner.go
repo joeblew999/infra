@@ -122,9 +122,9 @@ func getPlaywrightCacheDir() (string, error) {
 	return filepath.Join(homeDir, ".cache", "ms-playwright"), nil
 }
 
-// RunPlaywrightTests executes the Playwright test suite.
-func RunPlaywrightTests(ctx context.Context, sourceDir, baseURL string, workflow WorkflowMode, headed bool, verbose bool, out io.Writer) error {
-	runner, err := selectRunner(workflow)
+// RunPlaywrightTests executes the Playwright test suite with full configuration support.
+func RunPlaywrightTests(ctx context.Context, cfg Config, out io.Writer) error {
+	runner, err := selectRunner(cfg.Workflow)
 	if err != nil {
 		return err
 	}
@@ -133,22 +133,89 @@ func RunPlaywrightTests(ctx context.Context, sourceDir, baseURL string, workflow
 		out = os.Stdout
 	}
 
+	// Build command with all flags
+	testCmd := make([]string, len(runner.test))
+	copy(testCmd, runner.test)
+
+	// Add test execution flags
+	if cfg.Workers > 0 {
+		testCmd = append(testCmd, "--workers", fmt.Sprintf("%d", cfg.Workers))
+	}
+
+	if cfg.Retries > 0 {
+		testCmd = append(testCmd, "--retries", fmt.Sprintf("%d", cfg.Retries))
+	}
+
+	if cfg.Grep != "" {
+		testCmd = append(testCmd, "--grep", cfg.Grep)
+	}
+
+	if cfg.GrepInvert != "" {
+		testCmd = append(testCmd, "--grep-invert", cfg.GrepInvert)
+	}
+
+	if cfg.Project != "" {
+		testCmd = append(testCmd, "--project", cfg.Project)
+	}
+
+	if cfg.UpdateSnapshots {
+		testCmd = append(testCmd, "--update-snapshots")
+	}
+
+	if cfg.Debug {
+		testCmd = append(testCmd, "--debug")
+	}
+
+	// Reporter configuration
+	if cfg.Reporter != "" {
+		testCmd = append(testCmd, "--reporter", cfg.Reporter)
+		if cfg.ReporterOutput != "" {
+			// For junit/json reporters, use reporter-specific output flag
+			if cfg.Reporter == "junit" || cfg.Reporter == "json" {
+				testCmd = append(testCmd, "--reporter-output", cfg.ReporterOutput)
+			}
+		}
+	}
+
+	// Trace configuration
+	if cfg.Trace != "" {
+		testCmd = append(testCmd, "--trace", cfg.Trace)
+	} else if cfg.Retries > 0 {
+		// Default: enable traces on retry for debugging
+		testCmd = append(testCmd, "--trace", "on-first-retry")
+	}
+
+	// Screenshot configuration
+	if cfg.Screenshot != "" {
+		testCmd = append(testCmd, "--screenshot", cfg.Screenshot)
+	}
+
+	// Video configuration
+	if cfg.Video != "" {
+		testCmd = append(testCmd, "--video", cfg.Video)
+	}
+
+	// Add specific test files if provided
+	if len(cfg.TestFiles) > 0 {
+		testCmd = append(testCmd, cfg.TestFiles...)
+	}
+
 	// Set up environment variables
 	env := os.Environ()
-	env = append(env, fmt.Sprintf("PLAYWRIGHT_BASE_URL=%s", baseURL))
-	if headed {
+	env = append(env, fmt.Sprintf("PLAYWRIGHT_BASE_URL=%s", cfg.BaseURL))
+	if cfg.Headed {
 		env = append(env, "PLAYWRIGHT_HEADED=1")
 	}
 
-	cmd := exec.CommandContext(ctx, runner.test[0], runner.test[1:]...)
-	cmd.Dir = sourceDir
+	cmd := exec.CommandContext(ctx, testCmd[0], testCmd[1:]...)
+	cmd.Dir = cfg.SourceDir
 	cmd.Stdout = out
 	cmd.Stderr = out
 	cmd.Env = env
 
-	if verbose {
-		fmt.Fprintf(out, "[playwright] Running tests: %s\n", strings.Join(runner.test, " "))
-		fmt.Fprintf(out, "[playwright] Base URL: %s\n", baseURL)
+	if cfg.Verbose {
+		fmt.Fprintf(out, "[playwright] Running tests: %s\n", strings.Join(testCmd, " "))
+		fmt.Fprintf(out, "[playwright] Base URL: %s\n", cfg.BaseURL)
 	}
 
 	return cmd.Run()

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -170,15 +172,7 @@ func Run(ctx context.Context, cfg Config) (*Result, error) {
 		}
 		testCapture = NewCaptureOutput(testOut)
 
-		return RunPlaywrightTests(
-			ctx,
-			cfg.SourceDir,
-			cfg.BaseURL,
-			cfg.Workflow,
-			cfg.Headed,
-			cfg.Verbose,
-			testCapture,
-		)
+		return RunPlaywrightTests(ctx, cfg, testCapture)
 	}); err != nil {
 		// Capture test output even on failure
 		if testCapture != nil {
@@ -192,7 +186,55 @@ func Run(ctx context.Context, cfg Config) (*Result, error) {
 		result.TestOutput.WriteString(testCapture.String())
 	}
 
+	// Stage 10: Collect artifacts if enabled
+	if cfg.CollectArtifacts {
+		result.addStage("Collect Artifacts", func() error {
+			return collectArtifacts(cfg.SourceDir, result)
+		})
+		// Don't fail if artifact collection fails, just warn
+	}
+
 	// Success!
 	result.Success = true
 	return result, nil
+}
+
+// collectArtifacts scans for Playwright artifacts and adds them to the result.
+func collectArtifacts(sourceDir string, result *Result) error {
+	// Playwright stores artifacts in test-results/ by default
+	artifactsDir := filepath.Join(sourceDir, "test-results")
+
+	if _, err := os.Stat(artifactsDir); os.IsNotExist(err) {
+		// No artifacts directory, nothing to collect
+		return nil
+	}
+
+	// Walk the artifacts directory
+	err := filepath.Walk(artifactsDir, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+
+		if info.IsDir() {
+			return nil
+		}
+
+		// Collect by file type
+		ext := filepath.Ext(path)
+		switch ext {
+		case ".png", ".jpg", ".jpeg":
+			result.Screenshots = append(result.Screenshots, path)
+		case ".webm", ".mp4":
+			result.Videos = append(result.Videos, path)
+		case ".zip": // Playwright trace files
+			// Check if it's a trace file
+			if strings.Contains(info.Name(), "trace") {
+				result.Traces = append(result.Traces, path)
+			}
+		}
+
+		return nil
+	})
+
+	return err
 }

@@ -121,17 +121,45 @@ if err != nil {
 }
 ```
 
+## Production Features Added (Round 2)
+
+### 11. Test Execution Control ✅
+- **Workers**: Control parallel execution (`--workers N`)
+- **Retries**: Configure retry attempts for flaky tests (`--retries N`)
+- **Grep**: Filter tests by pattern (`--grep "pattern"`, `--grep-invert "pattern"`)
+- **Test Files**: Run specific test files
+- **Project**: Run specific project from config (`--project chromium`)
+
+### 12. Reporter Configuration ✅
+- **Reporter**: Choose reporter type (list, dot, line, json, junit, html, github)
+- **Reporter Output**: Specify output file for JUnit/JSON reporters
+- **CI/CD Integration**: JUnit XML for Jenkins, GitHub Actions, etc.
+
+### 13. Artifact Collection ✅
+- **Trace**: Configure trace collection (on, off, on-first-retry, retain-on-failure)
+- **Screenshot**: Control screenshot capture (on, off, only-on-failure)
+- **Video**: Control video recording (on, off, retain-on-failure, on-first-retry)
+- **Auto-collection**: Scan test-results/ for artifacts after tests run
+- **Result Fields**: Populate Screenshots, Videos, Traces arrays
+
+### 14. Debug and Development ✅
+- **Debug Mode**: Enable Playwright Inspector (`--debug`)
+- **Update Snapshots**: Update visual regression snapshots (`--update-snapshots`)
+- **Headed Mode**: Show browser during tests (already supported, enhanced)
+
 ## Implementation Status
 
-- [x] result.go - Result types
-- [x] config.go - Enhanced config with validation
+- [x] result.go - Result types with Traces field
+- [x] config.go - Enhanced config with all production flags
 - [x] server.go - Process groups, output capture
-- [x] runner.go - Smart browser install
+- [x] runner.go - Smart browser install + full command building
 - [x] install.go - Dependency management
-- [x] workflow.go - Orchestration with Result
+- [x] workflow.go - Orchestration with Result + artifact collection
 - [x] example updates
+- [x] advanced_test.go - Production feature examples
 - [x] **FIXED: Use correct `bun x playwright test` command** (was hanging with `bunx --bun`)
 - [x] **VERIFIED: All improvements working end-to-end** (9/9 tests passing)
+- [x] **PRODUCTION FEATURES: Retries, workers, grep, reporters, artifacts, debug mode**
 - [ ] tests (optional - manual testing works well)
 - [ ] documentation (README update recommended)
 
