@@ -1,5 +1,0 @@
-./default.go
-./doc.go
-./types.go
-./yaml.go
-./zz_generated.deepcopy.go

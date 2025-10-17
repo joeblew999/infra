@@ -1,8 +1,0 @@
-./anon.go
-./auth.go
-./authn.go
-./basic.go
-./bearer.go
-./doc.go
-./keychain.go
-./multikeychain.go

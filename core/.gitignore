@@ -25,3 +25,6 @@ coverage.*
 # Editor/OS cruft
 .idea/
 .vscode/
+
+# claude uses this for screenshots
+.playwright-mcp

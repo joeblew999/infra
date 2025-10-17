@@ -8,9 +8,19 @@ processes:
                 condition: process_healthy
         environment:
             - CADDY_HOST=0.0.0.0
-        log:
-            max_files: 5
-            timestamps: true
+        is_daemon: false
+        log_configuration:
+            flush_each_line: true
+            no_color: false
+        log_location: .core-stack/logs/caddy.log
+        readiness_probe:
+            exec:
+                command: curl -f http://127.0.0.1:2015/api/health
+            failure_threshold: 5
+            initial_delay_seconds: 5
+            period_seconds: 5
+            success_threshold: 1
+            timeout_seconds: 3
         working_dir: .
     nats:
         availability:
@@ -18,14 +28,16 @@ processes:
         command: .dep/nats
         environment:
             - NATS_DATA_DIR=.data/nats
-        log:
-            max_files: 10
-            max_size: 20mb
+        is_daemon: false
+        log_configuration:
+            flush_each_line: true
+            no_color: false
+        log_location: .core-stack/logs/nats.log
         readiness_probe:
+            exec:
+                command: nc -z 127.0.0.1 4222
             failure_threshold: 5
-            http_get:
-                url: http://127.0.0.1:8222/healthz
-            initial_delay_seconds: 10
+            initial_delay_seconds: 3
             period_seconds: 5
             success_threshold: 1
             timeout_seconds: 3
@@ -39,10 +51,15 @@ processes:
                 condition: process_healthy
         environment:
             - POCKETBASE_DIR=.data/pocketbase
+        is_daemon: false
+        log_configuration:
+            flush_each_line: true
+            no_color: false
+        log_location: .core-stack/logs/pocketbase.log
         readiness_probe:
+            exec:
+                command: curl -f http://127.0.0.1:8090/api/health
             failure_threshold: 5
-            http_get:
-                url: http://127.0.0.1:8090/api/health
             initial_delay_seconds: 5
             period_seconds: 5
             success_threshold: 1

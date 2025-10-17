@@ -158,11 +158,13 @@ func RunPlaywrightTests(ctx context.Context, sourceDir, baseURL string, workflow
 func selectRunner(mode WorkflowMode) (*playwrightRunner, error) {
 	switch mode {
 	case "", WorkflowBun:
+		// Use bunx --bun to run local node_modules version, not global
 		return &playwrightRunner{
-			install: []string{"bun", "x", "playwright", "install"},
-			test:    []string{"bun", "x", "playwright", "test"},
+			install: []string{"bunx", "--bun", "playwright", "install"},
+			test:    []string{"bunx", "--bun", "playwright", "test"},
 		}, nil
 	case WorkflowNode:
+		// pnpm exec uses local node_modules by default
 		return &playwrightRunner{
 			install: []string{"pnpm", "exec", "playwright", "install"},
 			test:    []string{"pnpm", "exec", "playwright", "test"},
