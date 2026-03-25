@@ -1,0 +1,19 @@
+{
+  "name": "core",
+  "version": "1.0.0",
+  "description": "Core monorepo with shared Playwright",
+  "private": true,
+  "workspaces": [
+    "pkg/runtime/ui/tests",
+    "pkg/testing/playwright/example",
+    "tooling/tests"
+  ],
+  "devDependencies": {
+    "@playwright/test": "^1.40.0"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "cd pkg/runtime/ui/tests && playwright test",
+    "test:example": "cd pkg/testing/playwright/example && playwright test"
+  }
+}

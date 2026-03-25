@@ -1,0 +1,12 @@
+{
+  "name": "tooling-deployment-tests",
+  "version": "1.0.0",
+  "description": "Playwright tests for tooling-deployment-tests",
+  "private": true,
+  "devDependencies": {
+    "@playwright/test": "^1.40.0"
+  },
+  "scripts": {
+    "test": "playwright test"
+  }
+}

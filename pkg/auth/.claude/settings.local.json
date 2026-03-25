@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:kimi.moonshot.cn)",
+      "Bash(rm:*)",
+      "Bash(mkdir:*)",
+      "WebSearch",
+      "Bash(go mod:*)",
+      "Bash(go list:*)",
+      "Bash(go build:*)",
+      "Bash(mv:*)",
+      "Bash(go run:*)",
+      "mcp__ide__getDiagnostics",
+      "Bash(env)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:pkg.go.dev)",
+      "mcp__playwright__playwright_navigate",
+      "mcp__playwright__playwright_screenshot",
+      "mcp__playwright__playwright_fill",
+      "mcp__playwright__playwright_click",
+      "mcp__playwright__playwright_console_logs",
+      "mcp__playwright__playwright_get_visible_text",
+      "mcp__playwright__playwright_evaluate",
+      "mcp__playwright__playwright_close",
+      "Bash(curl:*)",
+      "mcp__playwright__playwright_post",
+      "Bash(pkill:*)",
+      "mcp__playwright__playwright_get",
+      "mcp__playwright__playwright_get_visible_html",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)"
+    ],
+    "deny": [],
+    "ask": [],
+    "additionalDirectories": [
+      "/Users/apple/workspace/go/src/github.com/joeblew999/infra"
+    ]
+  }
+}

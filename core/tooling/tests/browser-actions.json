@@ -1,0 +1,16 @@
+{
+  "fly": {
+    "authorize_button_selectors": [
+      "button:has-text('Authorize')",
+      "button:has-text('Allow')",
+      "button:has-text('Grant')",
+      "input[type='submit'][value*='uthoriz']"
+    ],
+    "login_email_selector": "input[type='email'], input[name='email']",
+    "login_password_selector": "input[type='password'], input[name='password']",
+    "login_submit_selector": "button[type='submit'], input[type='submit'], button:has-text('Log in'), button:has-text('Sign in')",
+    "success_indicators": [
+      "text=/success|authorized|complete/i"
+    ]
+  }
+}

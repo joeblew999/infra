@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir:*)",
+      "Bash(go mod:*)",
+      "Bash(go run:*)",
+      "Bash(timeout:*)",
+      "Bash(curl:*)",
+      "Bash(lsof:*)",
+      "Bash(go test:*)",
+      "Bash(go build:*)",
+      "mcp__playwright__playwright_navigate",
+      "mcp__playwright__playwright_screenshot",
+      "mcp__playwright__playwright_get_visible_text",
+      "mcp__playwright__playwright_evaluate",
+      "mcp__playwright__playwright_close",
+      "Bash(.dep/caddy validate:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
